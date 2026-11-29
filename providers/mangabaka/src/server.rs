@@ -376,6 +376,9 @@ mod tests {
                                 Some("Solo Leveling") => {
                                     include_str!("../testdata/search-solo-leveling.json")
                                 }
+                                Some("Demon Lord, Retry!") => {
+                                    include_str!("../testdata/search-demon-lord.json")
+                                }
                                 Some(q) if q.starts_with("This is Screwed Up") => {
                                     include_str!("../testdata/search-screwed-up.json")
                                 }
@@ -863,5 +866,38 @@ mod tests {
             novel["series"][0]["series"],
             "Not sure, but it looks like I got reincarnated in another world. (Novel)"
         );
+    }
+
+    #[tokio::test]
+    async fn search_answers_in_the_words_of_a_title_another_provider_wrote() {
+        let (base, _) = provider(None).await;
+        // A book whose title says "(Manga)" and "Volume", in the folder of its series.
+        let (code, body, _) = get_json(
+            &format!(
+                "{base}/search?query=Demon+Lord%2C+Retry%21+%28Manga%29+Volume+2&series=Demon+Lord%2C+Retry%21&seriesIndex=2&mediaType=comic"
+            ),
+            None,
+        )
+        .await;
+        assert_eq!(code, 200);
+        let by_id = |id: &str| -> serde_json::Value {
+            body["matches"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|m| m["providerId"] == id)
+                .cloned()
+                .unwrap()
+        };
+        // The manga and the novel are the series asked for: the title BookOrbit compares is the
+        // book's own, so it agrees with the record another provider matched it to.
+        let manga = by_id("26757vol2");
+        assert_eq!(manga["title"], "Demon Lord, Retry! (Manga) - Vol. 2");
+        assert_eq!(manga["series"][0]["series"], "Demon Lord, Retry! (Manga)");
+        assert_eq!(manga["displayTitle"], "Demon Lord, Retry! (Manga) Volume 2");
+        assert_eq!(by_id("84450vol2")["displayTitle"], "Demon Lord, Retry! (Manga) Volume 2");
+        // The sequel is not: it keeps its own English name, so it still ranks below.
+        assert_eq!(by_id("2106vol2")["displayTitle"], "Demon Lord, Retry! R - Vol. 2");
+        assert_eq!(body["matches"][0]["providerId"], "26757vol2");
     }
 }

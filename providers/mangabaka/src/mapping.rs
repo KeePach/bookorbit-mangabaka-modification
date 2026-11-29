@@ -531,6 +531,25 @@ pub fn query_tail(query: &str) -> String {
     }
 }
 
+/// The query itself, for a series the query names exactly, when the English title already reads as
+/// a match but is worded differently: "Demon Lord, Retry! (Manga) Volume 2" against "Demon Lord,
+/// Retry! - Vol. 2". BookOrbit also holds every other provider's candidate to the best-matching
+/// one (its "agreement" step, which needs every meaningful word of that candidate's title), and
+/// that one is worded like the query: sending the English title there drops this provider's
+/// candidate, and with it the id, as describing another book. A series the query does not name
+/// exactly (the sequel "Demon Lord, Retry! R") gets nothing, so it still ranks below.
+fn query_as_display_title(s: &Series, query: &str, plain: &str) -> String {
+    let (head, _) = split_volume(query);
+    let name = title_words(&without_brackets(&head));
+    let words = title_words(query);
+    // Words in front of the name ("[Translator](Author) Series") are noise the query itself has.
+    let starts_with_name = !name.is_empty() && words.starts_with(&name);
+    if !starts_with_name || !names_exactly(s, &without_brackets(&head)) || words == title_words(plain) {
+        return String::new();
+    }
+    query.trim().to_string()
+}
+
 /// What BookOrbit should compare the search against when the title it would use, the English name
 /// with the volume, does not read like the query. BookOrbit drops a result that shares too little
 /// with the query, and a file name carries a lot that no series name has: a romanized or native
@@ -547,7 +566,7 @@ pub fn display_title(s: &Series, head: &str, query: &str, volume: &str) -> Strin
         format!("{english} - {volume}")
     };
     if reads_as_match(query, &plain) {
-        return String::new();
+        return query_as_display_title(s, query, &plain);
     }
 
     let wanted: HashSet<String> = title_words(head)
@@ -1168,6 +1187,39 @@ mod tests {
         // An English query already reads as a match: nothing to add.
         let english = "A Gamer Is Going to Live a Harem Life in Another World";
         assert_eq!(display_title(&series, english, english, ""), "");
+    }
+
+    #[test]
+    fn display_title_is_the_query_for_a_series_it_names_exactly() {
+        let series = |title: &str| Series {
+            title: Some(title.into()),
+            ..Default::default()
+        };
+        // A title another provider wrote: an edition word in brackets and "Volume" in full.
+        let query = "Demon Lord, Retry! (Manga) Volume 2";
+        let (head, _) = split_volume(query);
+        assert_eq!(
+            display_title(&series("Demon Lord, Retry!"), &head, query, "Vol. 2"),
+            query
+        );
+        // The sequel is another series: the English title stands, so it ranks below.
+        assert_eq!(
+            display_title(&series("Demon Lord, Retry! R"), &head, query, "Vol. 2"),
+            ""
+        );
+        // A query worded like the English title says nothing new.
+        let plain = "Demon Lord, Retry! - Vol. 2";
+        assert_eq!(
+            display_title(&series("Demon Lord, Retry!"), "Demon Lord, Retry!", plain, "Vol. 2"),
+            ""
+        );
+        // The sequel's own title is the query for the sequel.
+        let sequel = "Demon Lord, Retry! R (Manga) Volume 1";
+        let (head, _) = split_volume(sequel);
+        assert_eq!(
+            display_title(&series("Demon Lord, Retry! R"), &head, sequel, "Vol. 1"),
+            sequel
+        );
     }
 
     #[test]
