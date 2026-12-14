@@ -1,0 +1,64 @@
+{
+  "gmetadata": [
+    {
+      "gid": 1234567,
+      "token": "0a1b2c3d4e",
+      "archiver_key": "123456--0123456789abcdef0123456789abcdef01234567",
+      "title": "(C101) [Example Circle (Sample Artist)] Tom &amp; Jerry&#039;s Summer [English]",
+      "title_jpn": "(C101) [見本サークル (見本作家)] トムとジェリーの夏 [英訳]",
+      "category": "Doujinshi",
+      "thumb": "https://ehgt.org/w/01/234/56789-abcdef.webp",
+      "uploader": "Uploader Name",
+      "posted": "1672688400",
+      "filecount": "24",
+      "filesize": 51234567,
+      "expunged": false,
+      "rating": "4.62",
+      "torrentcount": "0",
+      "torrents": [],
+      "tags": [
+        "parody:original",
+        "group:example circle",
+        "artist:sample artist",
+        "language:english",
+        "language:translated",
+        "other:full color"
+      ]
+    },
+    {
+      "gid": 2345678,
+      "token": "1b2c3d4e5f",
+      "title": "Another Example Manga",
+      "title_jpn": "",
+      "category": "Manga",
+      "thumb": "https://s.exhentai.org/w/02/345/67890-bcdef0.webp",
+      "uploader": "Someone",
+      "posted": "1620284880",
+      "filecount": "18",
+      "expunged": false,
+      "rating": "3.85",
+      "tags": [
+        "group:some group",
+        "language:japanese",
+        "other:tankoubon"
+      ]
+    },
+    {
+      "gid": 3456789,
+      "token": "2c3d4e5f6a",
+      "title": "[Sample Artist] Example CG Set",
+      "title_jpn": "[見本作家] 見本CG集",
+      "category": "Artist CG",
+      "thumb": "https://ehgt.org/w/03/456/78901-cdef01.webp",
+      "uploader": "Someone Else",
+      "posted": "1551675960",
+      "filecount": "120",
+      "expunged": false,
+      "rating": "4.10",
+      "tags": [
+        "artist:sample artist",
+        "other:variant set"
+      ]
+    }
+  ]
+}
