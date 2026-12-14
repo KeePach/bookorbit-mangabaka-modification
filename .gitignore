@@ -2,3 +2,4 @@
 /providers/*/target
 /starters/rust/target
 .DS_Store
+*.patch
