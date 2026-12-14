@@ -20,8 +20,12 @@ const MAX_CACHED: usize = 512;
 #[derive(Debug)]
 pub enum UpstreamError {
     NotFound,
+    /// `by_site`: the site answered 429 (or 503, maintenance), or its `Retry-After` is still
+    /// running; otherwise this provider's own pacing turned the request away because too many
+    /// were already waiting.
     RateLimited {
         retry_after_seconds: u64,
+        by_site: bool,
     },
     /// The API refused the search's wording (`400`).
     BadQuery,
@@ -34,7 +38,14 @@ impl UpstreamError {
             Self::NotFound => "not found".into(),
             Self::RateLimited {
                 retry_after_seconds,
-            } => format!("rate limited for {retry_after_seconds}s"),
+                by_site: true,
+            } => format!("the site rate limited the request for {retry_after_seconds}s"),
+            Self::RateLimited {
+                retry_after_seconds,
+                by_site: false,
+            } => format!(
+                "too many requests waiting in this provider; try again in {retry_after_seconds}s"
+            ),
             Self::BadQuery => "the site refused the search wording".into(),
             Self::Failed(message) => message.clone(),
         }
@@ -84,8 +95,8 @@ impl Client {
                 .collect(),
             http,
             api_key: options.api_key,
-            pacer: Pacer::new(options.interval),
-            search_pacer: Pacer::new(options.search_interval),
+            pacer: Pacer::new("api", options.interval),
+            search_pacer: Pacer::new("search", options.search_interval),
             cache_ttl: options.cache_ttl,
             language: options.language,
             resting: Mutex::new(HashMap::new()),
@@ -237,9 +248,24 @@ impl Client {
             400 => answer(UpstreamError::BadQuery),
             429 | 503 => {
                 let retry_after_seconds = retry_after.unwrap_or(60);
-                self.pacer.hold(Duration::from_secs(retry_after_seconds));
+                eprintln!(
+                    "[provider.fetch] [fail] mirror={mirror} status={status} retryAfter={retry_after_seconds} path={:?} - {}",
+                    path.split('?').next().unwrap_or_default(),
+                    if status == 429 {
+                        "the site rate limited the request"
+                    } else {
+                        "the site is in maintenance"
+                    }
+                );
+                // A search limit only holds searches; the per-minute limit holds everything.
+                if status == 429 && path.contains("filter%5Bq%5D") {
+                    self.search_pacer.hold(Duration::from_secs(retry_after_seconds));
+                } else {
+                    self.pacer.hold(Duration::from_secs(retry_after_seconds));
+                }
                 answer(UpstreamError::RateLimited {
                     retry_after_seconds,
+                    by_site: true,
                 })
             }
             401 => answer(UpstreamError::Failed(
@@ -302,21 +328,29 @@ fn short_error(error: &reqwest::Error) -> String {
 
 /// Spaces request starts at least `interval` apart, across all callers.
 pub struct Pacer {
+    name: &'static str,
     interval: Duration,
     next: Mutex<Instant>,
+    /// Until when the site's `Retry-After` holds this pacer, for the log.
+    held_until: Mutex<Option<Instant>>,
 }
 
 impl Pacer {
-    pub fn new(interval: Duration) -> Self {
+    pub fn new(name: &'static str, interval: Duration) -> Self {
         Self {
+            name,
             interval,
             next: Mutex::new(Instant::now()),
+            held_until: Mutex::new(None),
         }
     }
 
+    /// No request before `pause` from now (the site's `Retry-After`).
     pub fn hold(&self, pause: Duration) {
+        let until = Instant::now() + pause;
         let mut next = self.next.lock().expect("pacer lock poisoned");
-        *next = (*next).max(Instant::now() + pause);
+        *next = (*next).max(until);
+        *self.held_until.lock().expect("pacer lock poisoned") = Some(until);
     }
 
     pub async fn wait(&self) -> Result<(), UpstreamError> {
@@ -326,8 +360,24 @@ impl Pacer {
             let start = (*next).max(now);
             let wait = start - now;
             if wait > MAX_QUEUE_WAIT {
+                let retry_after_seconds = wait.as_secs_f64().ceil() as u64;
+                let by_site = self
+                    .held_until
+                    .lock()
+                    .expect("pacer lock poisoned")
+                    .is_some_and(|until| until > now);
+                eprintln!(
+                    "[provider.queue] [fail] queue={} waitSeconds={retry_after_seconds} - {}",
+                    self.name,
+                    if by_site {
+                        "still waiting out the site's rate limit"
+                    } else {
+                        "too many requests at once; this provider turned one away"
+                    }
+                );
                 return Err(UpstreamError::RateLimited {
-                    retry_after_seconds: wait.as_secs_f64().ceil() as u64,
+                    retry_after_seconds,
+                    by_site,
                 });
             }
             *next = start + self.interval;
@@ -335,5 +385,41 @@ impl Pacer {
         };
         tokio::time::sleep_until(tokio::time::Instant::from_std(start)).await;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn turned_away(result: Result<(), UpstreamError>) -> (u64, bool) {
+        match result {
+            Err(UpstreamError::RateLimited {
+                retry_after_seconds,
+                by_site,
+            }) => (retry_after_seconds, by_site),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn its_own_queue_turns_requests_away_as_its_own() {
+        let pacer = Pacer::new("search", Duration::from_secs(10));
+        pacer.wait().await.unwrap();
+        // The next takes the slot 10 s from now (the wait is left after a moment, its slot kept).
+        let _ = tokio::time::timeout(Duration::from_millis(5), pacer.wait()).await;
+        // The one after would start 20 s from now: past the 15 s queue.
+        let (seconds, by_site) = turned_away(pacer.wait().await);
+        assert!((19..=20).contains(&seconds), "{seconds}");
+        assert!(!by_site);
+    }
+
+    #[tokio::test]
+    async fn a_held_pacer_turns_requests_away_as_the_sites() {
+        let pacer = Pacer::new("api", Duration::ZERO);
+        pacer.hold(Duration::from_secs(60));
+        let (seconds, by_site) = turned_away(pacer.wait().await);
+        assert!((59..=60).contains(&seconds));
+        assert!(by_site);
     }
 }

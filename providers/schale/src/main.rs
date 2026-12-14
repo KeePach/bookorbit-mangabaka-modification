@@ -8,7 +8,7 @@ mod site;
 use std::sync::Arc;
 use std::time::Duration;
 
-pub const VERSION: &str = "0.1.0";
+pub const VERSION: &str = "0.1.1";
 
 pub struct Config {
     pub auth_token: Option<String>,
@@ -59,9 +59,11 @@ async fn main() {
             &format!("bookorbit-schale-provider/{VERSION}"),
         ),
         api_key,
-        // Well inside the published limits: 240 calls a minute with a key, one search every 3 s.
+        // Inside the published limits: 240 calls a minute with a key, one search every 3 s. The
+        // search window slides on the site's clock, so searches leave 3.5 s apart: network delays
+        // must not land two inside one window.
         interval: env_millis("REQUEST_INTERVAL_MS", 500),
-        search_interval: env_millis("SEARCH_INTERVAL_MS", 3000),
+        search_interval: env_millis("SEARCH_INTERVAL_MS", 3500),
         cache_ttl: Duration::from_secs(60 * env_u64("CACHE_MINUTES", 60).max(1)),
         language: env("SEARCH_LANGUAGE", "").trim().to_lowercase(),
     }));

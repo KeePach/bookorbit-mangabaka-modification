@@ -222,10 +222,11 @@ async fn look_up(state: &AppState, id: &str) -> Result<BookMetadata, UpstreamErr
 
 fn upstream_error(op: &str, err: UpstreamError) -> Response {
     match err {
-        UpstreamError::RateLimited {
+        err @ UpstreamError::RateLimited {
             retry_after_seconds,
+            ..
         } => {
-            let mut res = error(StatusCode::TOO_MANY_REQUESTS, "rate limited");
+            let mut res = error(StatusCode::TOO_MANY_REQUESTS, &err.message());
             res.headers_mut()
                 .insert(header::RETRY_AFTER, HeaderValue::from(retry_after_seconds));
             res
@@ -278,6 +279,7 @@ mod tests {
         asked: Mutex<Vec<String>>,
         status: AtomicU16,
         bot_check: AtomicBool,
+        searches_limited: AtomicBool,
     }
 
     fn decoded(query: &str) -> String {
@@ -324,6 +326,14 @@ mod tests {
                     return (
                         StatusCode::FORBIDDEN,
                         include_str!("../testdata/age-gate.json"),
+                    )
+                        .into_response();
+                }
+                if mirror.searches_limited.load(Ordering::SeqCst) && path == "/api/v1/galleries" {
+                    return (
+                        StatusCode::TOO_MANY_REQUESTS,
+                        [("retry-after", "40")],
+                        r#"{"errors":[{"status":"429","meta":{"retry":40}}]}"#,
                     )
                         .into_response();
                 }
@@ -534,6 +544,8 @@ mod tests {
         let res = reqwest::get(format!("{base}/book/18063")).await.unwrap();
         assert_eq!(res.status().as_u16(), 429);
         assert!(res.headers().contains_key("retry-after"));
+        let body: Value = serde_json::from_str(&res.text().await.unwrap()).unwrap();
+        assert_eq!(body["error"], "the site rate limited the request for 60s");
 
         let base = provider_with(
             vec![fake_mirror(Arc::default()).await],
@@ -567,6 +579,34 @@ mod tests {
         assert_eq!(status, 200);
         assert_eq!(info["key"], "schalenetwork");
         assert_eq!(info["bookUrlTemplate"], "https://koakuma.moe/g/{id}");
+    }
+
+    #[tokio::test]
+    async fn a_site_search_limit_holds_only_searches_and_says_so() {
+        let mirror = Arc::new(Mirror::default());
+        mirror.searches_limited.store(true, Ordering::SeqCst);
+        let base = provider(mirror.clone()).await;
+        let res = reqwest::get(format!("{base}/search?query=giving"))
+            .await
+            .unwrap();
+        assert_eq!(res.status().as_u16(), 429);
+        assert_eq!(res.headers()["retry-after"], "40");
+        let body: Value = serde_json::from_str(&res.text().await.unwrap()).unwrap();
+        assert_eq!(body["error"], "the site rate limited the request for 40s");
+        // While the site's 40 s run, searches wait without asking it again...
+        let res = reqwest::get(format!("{base}/search?query=giving"))
+            .await
+            .unwrap();
+        assert_eq!(res.status().as_u16(), 429);
+        let body: Value = serde_json::from_str(&res.text().await.unwrap()).unwrap();
+        assert!(body["error"]
+            .as_str()
+            .unwrap()
+            .starts_with("the site rate limited"));
+        assert_eq!(mirror.asked.lock().unwrap().len(), 1);
+        // ...and a gallery read is not held.
+        let (status, _) = get_json(&format!("{base}/book/18063")).await;
+        assert_eq!(status, 200);
     }
 
     #[test]

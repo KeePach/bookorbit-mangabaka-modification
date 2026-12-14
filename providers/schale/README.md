@@ -90,7 +90,7 @@ language tags (only female, male, mixed, other, tag and location tags), and the 
 | `SCHALE_API_KEY` | unset | Required in practice (see above). Sent as `Authorization: Bearer` to the mirrors only |
 | `SEARCH_LANGUAGE` | unset | Language codes for searches, the API's `filter[lang]` (`en`, or `en,ja`) |
 | `REQUEST_INTERVAL_MS` | `500` | Gap between API calls (the site allows 240 a minute with a key) |
-| `SEARCH_INTERVAL_MS` | `3000` | Gap between searches (the site allows one every 3 seconds) |
+| `SEARCH_INTERVAL_MS` | `3500` | Gap between searches. The site allows one every 3 seconds, counted on its own clock, so half a second is left for network delays |
 | `CACHE_MINUTES` | `60` | How long a gallery is kept, so a lookup after a search costs nothing |
 | `AUTH_TOKEN` | unset | When set, `/search` and `/book/{id}` require this exact `Authorization` header |
 | `PORT` | `8080` | |
@@ -98,13 +98,24 @@ language tags (only female, male, mixed, other, tag and location tags), and the 
 | `SCHALE_TEST_URLS` | unset | For tests only: base addresses that replace the mirror list |
 
 A caller that would wait more than 15 seconds for its turn gets `429` with `Retry-After`, and so
-does BookOrbit when the site throttles (`429`) or is in maintenance (`503`).
+does BookOrbit when the site throttles (`429`) or is in maintenance (`503`). The answer's `error`
+and the log say which:
+
+- `[provider.fetch] [fail] mirror=... status=429 retryAfter=N ... - the site rate limited the
+  request`: the site did. Searches you make on the site with the same account count against the
+  same limit.
+- `[provider.queue] [fail] queue=search waitSeconds=N - still waiting out the site's rate limit`:
+  a later request while that `Retry-After` runs. Only the kind of request the site limited waits
+  (searches, or everything).
+- `[provider.queue] [fail] ... - too many requests at once; this provider turned one away`: this
+  provider did, because more requests were queued than fit in 15 seconds (a search can take three
+  wordings, so several books asked at once add up).
 
 ## Endpoints
 
 | Route | |
 |---|---|
-| `GET /provider/info` | Key `schalenetwork`, media `comic`, lookup, a 3-second `rateLimit` |
+| `GET /provider/info` | Key `schalenetwork`, media `comic`, lookup, a `rateLimit` of one search at a time, `SEARCH_INTERVAL_MS` apart |
 | `GET /search?query=&author=&mediaType=&limit=` | `limit` defaults to 5, at most 48. Audiobooks get no matches |
 | `GET /book/{id}` | A gallery number or link |
 
