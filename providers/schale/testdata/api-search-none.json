@@ -1,0 +1,16 @@
+{
+ "jsonapi": {
+  "version": "1.1"
+ },
+ "data": [],
+ "meta": {
+  "page": {
+   "number": 1,
+   "size": 3,
+   "total": 0
+  }
+ },
+ "links": {
+  "self": "/api/v1/galleries"
+ }
+}

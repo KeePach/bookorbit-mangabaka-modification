@@ -1,0 +1,264 @@
+{
+ "jsonapi": {
+  "version": "1.1"
+ },
+ "data": {
+  "type": "galleries",
+  "id": "18063",
+  "attributes": {
+   "title": "[Endo Yoshiki] Giving the Boss the Business",
+   "url": "/g/18063",
+   "cover": {
+    "url": "https://s2.ibarakasen.org/data/thumbnails/57/fc/57fc04dcddc8cfd24aec00484b7e4af93199d5622309238379696e101a3ef491-4d7f555e1c871f46.webp",
+    "srcset": "https://s2.ibarakasen.org/data/thumbnails/b6/6c/b66c0673efcab1de1bf21b702f93b62aa56a0a03d1ee90b391b144e942337b3c-f58f30ff51dd2ff4.webp 89w, https://s2.ibarakasen.org/data/thumbnails/c2/4b/c24b65051d3290208a5245e4df6ed308bcfa67e08a5b7ec86731ea83b7c9ec64-3c2f891cce5149a7.webp 179w, https://s2.ibarakasen.org/data/thumbnails/57/fc/57fc04dcddc8cfd24aec00484b7e4af93199d5622309238379696e101a3ef491-4d7f555e1c871f46.webp 358w",
+    "width": 363,
+    "height": 512
+   },
+   "category": {
+    "slug": "doujinshi",
+    "name": "Doujinshi",
+    "url": "/categories/doujinshi"
+   },
+   "partition": {
+    "slug": "koharu",
+    "name": "Koharu"
+   },
+   "language": {
+    "code": "gb",
+    "name": "English"
+   },
+   "pages": 74,
+   "expunged": false,
+   "published_at": "2026-08-04T07:33:23Z"
+  },
+  "relationships": {
+   "tags": {
+    "data": [
+     {
+      "type": "tags",
+      "id": "77616"
+     },
+     {
+      "type": "tags",
+      "id": "200"
+     },
+     {
+      "type": "tags",
+      "id": "880"
+     },
+     {
+      "type": "tags",
+      "id": "77599"
+     },
+     {
+      "type": "tags",
+      "id": "79816"
+     },
+     {
+      "type": "tags",
+      "id": "77570"
+     },
+     {
+      "type": "tags",
+      "id": "211927"
+     },
+     {
+      "type": "tags",
+      "id": "79643"
+     },
+     {
+      "type": "tags",
+      "id": "77661"
+     },
+     {
+      "type": "tags",
+      "id": "77597"
+     }
+    ]
+   }
+  },
+  "links": {
+   "self": "/api/v1/galleries/18063"
+  },
+  "meta": {
+   "me": {
+    "reading_place": null,
+    "rating": null,
+    "favorited": false,
+    "dimmed": false
+   }
+  }
+ },
+ "included": [
+  {
+   "type": "tags",
+   "id": "77616",
+   "attributes": {
+    "name": "busty",
+    "namespace": "female",
+    "url": "/tags/77616"
+   },
+   "links": {
+    "self": "/api/v1/tags/77616"
+   },
+   "meta": {
+    "me": {
+     "followed": false
+    }
+   }
+  },
+  {
+   "type": "tags",
+   "id": "200",
+   "attributes": {
+    "name": "cunnilingus",
+    "namespace": "female",
+    "url": "/tags/200"
+   },
+   "links": {
+    "self": "/api/v1/tags/200"
+   },
+   "meta": {
+    "me": {
+     "followed": false
+    }
+   }
+  },
+  {
+   "type": "tags",
+   "id": "880",
+   "attributes": {
+    "name": "condom",
+    "namespace": "male",
+    "url": "/tags/880"
+   },
+   "links": {
+    "self": "/api/v1/tags/880"
+   },
+   "meta": {
+    "me": {
+     "followed": false
+    }
+   }
+  },
+  {
+   "type": "tags",
+   "id": "77599",
+   "attributes": {
+    "name": "ahegao",
+    "namespace": "tag",
+    "url": "/tags/77599"
+   },
+   "links": {
+    "self": "/api/v1/tags/77599"
+   },
+   "meta": {
+    "me": {
+     "followed": false
+    }
+   }
+  },
+  {
+   "type": "tags",
+   "id": "79816",
+   "attributes": {
+    "name": "big penis",
+    "namespace": "tag",
+    "url": "/tags/79816"
+   },
+   "links": {
+    "self": "/api/v1/tags/79816"
+   },
+   "meta": {
+    "me": {
+     "followed": false
+    }
+   }
+  },
+  {
+   "type": "tags",
+   "id": "77570",
+   "attributes": {
+    "name": "blowjob",
+    "namespace": "tag",
+    "url": "/tags/77570"
+   },
+   "links": {
+    "self": "/api/v1/tags/77570"
+   },
+   "meta": {
+    "me": {
+     "followed": false
+    }
+   }
+  },
+  {
+   "type": "tags",
+   "id": "211927",
+   "attributes": {
+    "name": "nakadashi",
+    "namespace": "tag",
+    "url": "/tags/211927"
+   },
+   "links": {
+    "self": "/api/v1/tags/211927"
+   },
+   "meta": {
+    "me": {
+     "followed": false
+    }
+   }
+  },
+  {
+   "type": "tags",
+   "id": "79643",
+   "attributes": {
+    "name": "pantyhose",
+    "namespace": "tag",
+    "url": "/tags/79643"
+   },
+   "links": {
+    "self": "/api/v1/tags/79643"
+   },
+   "meta": {
+    "me": {
+     "followed": false
+    }
+   }
+  },
+  {
+   "type": "tags",
+   "id": "77661",
+   "attributes": {
+    "name": "pubic hair",
+    "namespace": "tag",
+    "url": "/tags/77661"
+   },
+   "links": {
+    "self": "/api/v1/tags/77661"
+   },
+   "meta": {
+    "me": {
+     "followed": false
+    }
+   }
+  },
+  {
+   "type": "tags",
+   "id": "77597",
+   "attributes": {
+    "name": "stockings",
+    "namespace": "tag",
+    "url": "/tags/77597"
+   },
+   "links": {
+    "self": "/api/v1/tags/77597"
+   },
+   "meta": {
+    "me": {
+     "followed": false
+    }
+   }
+  }
+ ]
+}

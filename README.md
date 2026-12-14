@@ -20,6 +20,7 @@ release.
 | [LubimyCzytac](providers/lubimyczytac) | Polish books from [lubimyczytac.pl](https://lubimyczytac.pl): titles, authors, series, genres | `ghcr.io/bookorbit/lubimyczytac-provider` |
 | [MangaBaka](providers/mangabaka) | Manga, manhwa, manhua and light novels from [mangabaka.org](https://mangabaka.org), with the volume number taken from the file's title | `ghcr.io/bookorbit/mangabaka-provider` |
 | [Romance.io](providers/romanceio) | Romance books from [Romance.io](https://www.romance.io): community topics, ratings and steam/spice levels | `ghcr.io/bookorbit/romanceio-provider` |
+| [Schale Network](providers/schale) | Doujinshi and manga galleries from Schale Network (now [Koakuma](https://koakuma.moe)) through its public API, with an API key: title, category, language, pages, date, cover and content tags; mirrors listed in the provider's code. Replaces LANraragi's Schale Network plugin (this fork; build from GitHub) | - |
 | [Soundbooth Theater](providers/soundbooththeater) | English audiobooks from [Soundbooth Theater](https://soundbooththeater.com): narrators, series, descriptions and runtimes | `ghcr.io/bookorbit/soundbooththeater-provider` |
 | [Yandex Books](providers/yandexbooks) | Russian books, audiobooks and comics from [Yandex Books](https://books.yandex.ru): descriptions, publishers, series, genres, narrators and running times. No ISBNs, which the site does not show | `ghcr.io/bookorbit/yandexbooks-provider` |
 

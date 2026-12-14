@@ -1,0 +1,212 @@
+{
+ "jsonapi": {
+  "version": "1.1"
+ },
+ "data": [
+  {
+   "type": "galleries",
+   "id": "18063",
+   "attributes": {
+    "title": "[Endo Yoshiki] Giving the Boss the Business",
+    "url": "/g/18063",
+    "cover": {
+     "url": "https://s2.ibarakasen.org/data/thumbnails/57/fc/57fc04dcddc8cfd24aec00484b7e4af93199d5622309238379696e101a3ef491-4d7f555e1c871f46.webp",
+     "srcset": "https://s2.ibarakasen.org/data/thumbnails/c2/4b/c24b65051d3290208a5245e4df6ed308bcfa67e08a5b7ec86731ea83b7c9ec64-3c2f891cce5149a7.webp 1x, https://s2.ibarakasen.org/data/thumbnails/57/fc/57fc04dcddc8cfd24aec00484b7e4af93199d5622309238379696e101a3ef491-4d7f555e1c871f46.webp 2x",
+     "width": 363,
+     "height": 512
+    },
+    "category": {
+     "slug": "doujinshi",
+     "name": "Doujinshi",
+     "url": "/categories/doujinshi"
+    },
+    "partition": {
+     "slug": "koharu",
+     "name": "Koharu"
+    },
+    "language": {
+     "code": "gb",
+     "name": "English"
+    },
+    "pages": 74,
+    "expunged": false,
+    "published_at": "2026-08-04T07:33:23Z"
+   },
+   "relationships": {
+    "tags": {
+     "data": [
+      {
+       "type": "tags",
+       "id": "77616"
+      },
+      {
+       "type": "tags",
+       "id": "200"
+      },
+      {
+       "type": "tags",
+       "id": "880"
+      },
+      {
+       "type": "tags",
+       "id": "77599"
+      },
+      {
+       "type": "tags",
+       "id": "77597"
+      }
+     ]
+    }
+   },
+   "links": {
+    "self": "/api/v1/galleries/18063"
+   }
+  },
+  {
+   "type": "galleries",
+   "id": "900001",
+   "attributes": {
+    "title": "(C101) [Some Circle (Some Artist)] Example & Test (Original) [English]",
+    "url": "/g/900001",
+    "cover": {
+     "url": "/covers/900001.webp",
+     "srcset": "",
+     "width": 250,
+     "height": 350
+    },
+    "category": {
+     "slug": "manga",
+     "name": "Manga",
+     "url": "/categories/manga"
+    },
+    "partition": {
+     "slug": "koharu",
+     "name": "Koharu"
+    },
+    "language": {
+     "code": "jp",
+     "name": "Japanese"
+    },
+    "pages": 32,
+    "expunged": false,
+    "published_at": "2025-01-02T03:04:05Z"
+   },
+   "relationships": {
+    "tags": {
+     "data": [
+      {
+       "type": "tags",
+       "id": "200"
+      }
+     ]
+    }
+   },
+   "links": {
+    "self": "/api/v1/galleries/900001"
+   }
+  },
+  {
+   "type": "galleries",
+   "id": "900002",
+   "attributes": {
+    "title": "Untitled Example Set",
+    "url": "/g/900002",
+    "cover": null,
+    "category": {
+     "slug": "artist-cg",
+     "name": "Artist CG",
+     "url": "/categories/artist-cg"
+    },
+    "partition": {
+     "slug": "koharu",
+     "name": "Koharu"
+    },
+    "language": null,
+    "pages": 120,
+    "expunged": false,
+    "published_at": null
+   },
+   "relationships": {
+    "tags": {
+     "data": []
+    }
+   },
+   "links": {
+    "self": "/api/v1/galleries/900002"
+   }
+  }
+ ],
+ "included": [
+  {
+   "type": "tags",
+   "id": "77616",
+   "attributes": {
+    "name": "busty",
+    "namespace": "female",
+    "url": "/tags/77616"
+   },
+   "links": {
+    "self": "/api/v1/tags/77616"
+   }
+  },
+  {
+   "type": "tags",
+   "id": "200",
+   "attributes": {
+    "name": "cunnilingus",
+    "namespace": "female",
+    "url": "/tags/200"
+   },
+   "links": {
+    "self": "/api/v1/tags/200"
+   }
+  },
+  {
+   "type": "tags",
+   "id": "880",
+   "attributes": {
+    "name": "condom",
+    "namespace": "male",
+    "url": "/tags/880"
+   },
+   "links": {
+    "self": "/api/v1/tags/880"
+   }
+  },
+  {
+   "type": "tags",
+   "id": "77599",
+   "attributes": {
+    "name": "ahegao",
+    "namespace": "tag",
+    "url": "/tags/77599"
+   },
+   "links": {
+    "self": "/api/v1/tags/77599"
+   }
+  },
+  {
+   "type": "tags",
+   "id": "77597",
+   "attributes": {
+    "name": "stockings",
+    "namespace": "tag",
+    "url": "/tags/77597"
+   },
+   "links": {
+    "self": "/api/v1/tags/77597"
+   }
+  }
+ ],
+ "links": {
+  "self": "/api/v1/galleries"
+ },
+ "meta": {
+  "page": {
+   "number": 1,
+   "size": 3,
+   "total": 3
+  },
+  "note": "Built from the API spec's examples and the values on the real gallery page (18063); not captured from the API. 900001 and 900002 are made up."
+ }
+}
